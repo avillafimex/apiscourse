@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Tester - Prueba APIs Públicas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .api-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .api-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .api-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .result p {
+            color: #333;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+
+        .result img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .error {
+            background: #fee;
+            border-left-color: #f44336;
+        }
+
+        .error h3 {
+            color: #f44336;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 API Tester</h1>
+        
+        <div class="api-grid">
+            <!-- REST Countries API -->
+            <div class="api-card">
+                <h2>🌍 REST Countries</h2>
+                <div class="input-group">
+                    <label for="countryInput">Nombre del país:</label>
+                    <input type="text" id="countryInput" placeholder="Ej: colombia" value="colombia">
+                </div>
+                <button onclick="buscarPais()">Buscar País</button>
+                <div id="countryResult" class="result"></div>
+            </div>
+
+            <!-- PokéAPI -->
+            <div class="api-card">
+                <h2>⚡ PokéAPI</h2>
+                <div class="input-group">
+                    <label for="pokemonInput">Nombre o ID del Pokémon:</label>
+                    <input type="text" id="pokemonInput" placeholder="Ej: pikachu" value="pikachu">
+                </div>
+                <button onclick="buscarPokemon()">Buscar Pokémon</button>
+                <div id="pokemonResult" class="result"></div>
+            </div>
+
+            <!-- Quotable API -->
+            <div class="api-card">
+                <h2>💬 Quotable API</h2>
+                <p style="color: #666; margin-bottom: 15px;">Obtén citas inspiradoras aleatorias</p>
+                <button onclick="obtenerCita()">Generar Cita</button>
+                <div id="quoteResult" class="result"></div>
+            </div>
+
+            <!-- CoinGecko API -->
+            <div class="api-card">
+                <h2>💰 CoinGecko</h2>
+                <div class="input-group">
+                    <label for="cryptoInput">Criptomoneda:</label>
+                    <input type="text" id="cryptoInput" placeholder="Ej: bitcoin" value="bitcoin">
+                </div>
+                <button onclick="buscarCrypto()">Consultar Precio</button>
+                <div id="cryptoResult" class="result"></div>
+            </div>
+
+            <!-- Dog API -->
+            <div class="api-card">
+                <h2>🐕 Dog API</h2>
+                <p style="color: #666; margin-bottom: 15px;">Obtén una imagen aleatoria de un perro</p>
+                <button onclick="obtenerPerro()">Mostrar Perro</button>
+                <div id="dogResult" class="result"></div>
+            </div>
+
+            <!-- JSONPlaceholder API -->
+            <div class="api-card">
+                <h2>📝 JSONPlaceholder</h2>
+                <p style="color: #666; margin-bottom: 15px;">Obtén un post de ejemplo</p>
+                <button onclick="obtenerPost()">Obtener Post</button>
+                <div id="postResult" class="result"></div>
+            </div>
+
+            <!-- Open-Meteo API -->
+            <div class="api-card">
+                <h2>☁️ Open-Meteo</h2>
+                <div class="input-group">
+                    <label for="latInput">Latitud:</label>
+                    <input type="number" id="latInput" placeholder="Ej: 4.7110" value="4.7110" step="0.0001">
+                </div>
+                <div class="input-group">
+                    <label for="lonInput">Longitud:</label>
+                    <input type="number" id="lonInput" placeholder="Ej: -74.0721" value="-74.0721" step="0.0001">
+                </div>
+                <button onclick="obtenerClima()">Consultar Clima</button>
+                <div id="weatherResult" class="result"></div>
+            </div>
+
+            <!-- Create Post -->
+            <div class="api-card">
+                <h2>✍️ Crear Post</h2>
+                <div class="input-group">
+                    <label for="postTitle">Título:</label>
+                    <input type="text" id="postTitle" placeholder="Título del post" value="Mi Post de Prueba">
+                </div>
+                <div class="input-group">
+                    <label for="postBody">Contenido:</label>
+                    <input type="text" id="postBody" placeholder="Contenido del post" value="Este es un post de prueba">
+                </div>
+                <button onclick="crearPost()">Crear Post</button>
+                <div id="createPostResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función auxiliar para mostrar loading
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.className = 'result show';
+            element.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+        }
+
+        // Función auxiliar para mostrar resultados
+        function showResult(elementId, content, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = 'result show' + (isError ? ' error' : '');
+            element.innerHTML = content;
+        }
+
+        // REST Countries API
+        async function buscarPais() {
+            const nombre = document.getElementById('countryInput').value.trim();
+            if (!nombre) {
+                showResult('countryResult', '<h3>Error</h3><p>Por favor ingresa un nombre de país</p>', true);
+                return;
+            }
+
+            showLoading('countryResult');
+            const url = `https://restcountries.com/v3.1/name/${nombre}`;
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const datos = await response.json();
+                
+                const pais = datos[0];
+                const html = `
+                    <h3>✅ País Encontrado</h3>
+                    <p><strong>País:</strong> ${pais.name.common}</p>
+                    <p><strong>Capital:</strong> ${pais.capital ? pais.capital[0] : 'N/A'}</p>
+                    <p><strong>Población:</strong> ${pais.population.toLocaleString()}</p>
+                    <p><strong>Región:</strong> ${pais.region}</p>
+                    <p><strong>Idiomas:</strong> ${Object.values(pais.languages || {}).join(', ')}</p>
+                    <img src="${pais.flags.png}" alt="Bandera" style="width: 100%; margin-top: 10px;">
+                `;
+                showResult('countryResult', html);
+            } catch (error) {
+                showResult('countryResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // PokéAPI
+        async function buscarPokemon() {
+            const nombreOId = document.getElementById('pokemonInput').value.trim().toLowerCase();
+            if (!nombreOId) {
+                showResult('pokemonResult', '<h3>Error</h3><p>Por favor ingresa un nombre o ID</p>', true);
+                return;
+            }
+
+            showLoading('pokemonResult');
+            const url = `https://pokeapi.co/api/v2/pokemon/${nombreOId}`;
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const pokemon = await response.json();
+                
+                const html = `
+                    <h3>✅ Pokémon Encontrado</h3>
+                    <p><strong>Nombre:</strong> ${pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}</p>
+                    <p><strong>Altura:</strong> ${pokemon.height / 10} m</p>
+                    <p><strong>Peso:</strong> ${pokemon.weight / 10} kg</p>
+                    <p><strong>Tipos:</strong> ${pokemon.types.map(t => t.type.name).join(', ')}</p>
+                    <p><strong>Habilidades:</strong> ${pokemon.abilities.slice(0, 3).map(a => a.ability.name).join(', ')}</p>
+                    <img src="${pokemon.sprites.front_default}" alt="${pokemon.name}">
+                `;
+                showResult('pokemonResult', html);
+            } catch (error) {
+                showResult('pokemonResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // Quotable API
+        async function obtenerCita() {
+            showLoading('quoteResult');
+            const url = 'https://api.quotable.io/random';
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const cita = await response.json();
+                
+                const html = `
+                    <h3>✅ Cita Inspiradora</h3>
+                    <p style="font-size: 1.1em; font-style: italic; color: #667eea; margin: 15px 0;">"${cita.content}"</p>
+                    <p><strong>Autor:</strong> ${cita.author}</p>
+                    <p><strong>Etiquetas:</strong> ${cita.tags.map(tag => `<span style="background: #e0e0e0; padding: 3px 8px; border-radius: 15px; margin-right: 5px; font-size: 0.85em;">${tag}</span>`).join('')}</p>
+                `;
+                showResult('quoteResult', html);
+            } catch (error) {
+                showResult('quoteResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // CoinGecko API
+        async function buscarCrypto() {
+            const moneda = document.getElementById('cryptoInput').value.trim().toLowerCase();
+            if (!moneda) {
+                showResult('cryptoResult', '<h3>Error</h3><p>Por favor ingresa una criptomoneda</p>', true);
+                return;
+            }
+
+            showLoading('cryptoResult');
+            const url = `https://api.coingecko.com/api/v3/simple/price?ids=${moneda}&vs_currencies=usd,eur&include_24hr_change=true`;
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const datos = await response.json();
+                
+                if (!datos[moneda]) {
+                    throw new Error('Criptomoneda no encontrada');
+                }
+                
+                const precioInfo = datos[moneda];
+                const cambio = precioInfo.usd_24h_change;
+                const cambioIcon = cambio >= 0 ? '📈' : '📉';
+                const cambioColor = cambio >= 0 ? 'green' : 'red';
+                
+                const html = `
+                    <h3>✅ ${moneda.toUpperCase()}</h3>
+                    <p><strong>Precio USD:</strong> $${precioInfo.usd.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                    <p><strong>Precio EUR:</strong> €${precioInfo.eur.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                    <p><strong>Cambio 24h:</strong> <span style="color: ${cambioColor}">${cambioIcon} ${cambio.toFixed(2)}%</span></p>
+                `;
+                showResult('cryptoResult', html);
+            } catch (error) {
+                showResult('cryptoResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // Dog API
+        async function obtenerPerro() {
+            showLoading('dogResult');
+            const url = 'https://dog.ceo/api/breeds/image/random';
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const datos = await response.json();
+                
+                const html = `
+                    <h3>✅ ¡Aquí está tu perro!</h3>
+                    <img src="${datos.message}" alt="Perro aleatorio">
+                `;
+                showResult('dogResult', html);
+            } catch (error) {
+                showResult('dogResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // JSONPlaceholder API - Obtener Post
+        async function obtenerPost() {
+            showLoading('postResult');
+            const url = 'https://jsonplaceholder.typicode.com/posts/1';
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const post = await response.json();
+                
+                const html = `
+                    <h3>✅ Post Obtenido</h3>
+                    <p><strong>ID:</strong> ${post.id}</p>
+                    <p><strong>Título:</strong> ${post.title}</p>
+                    <p><strong>Cuerpo:</strong> ${post.body}</p>
+                `;
+                showResult('postResult', html);
+            } catch (error) {
+                showResult('postResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // JSONPlaceholder API - Crear Post
+        async function crearPost() {
+            const titulo = document.getElementById('postTitle').value.trim();
+            const cuerpo = document.getElementById('postBody').value.trim();
+            
+            if (!titulo || !cuerpo) {
+                showResult('createPostResult', '<h3>Error</h3><p>Por favor completa todos los campos</p>', true);
+                return;
+            }
+
+            showLoading('createPostResult');
+            const url = 'https://jsonplaceholder.typicode.com/posts';
+            const datos = {
+                title: titulo,
+                body: cuerpo,
+                userId: 1
+            };
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const resultado = await response.json();
+                
+                const html = `
+                    <h3>✅ Post Creado</h3>
+                    <p><strong>ID:</strong> ${resultado.id}</p>
+                    <p><strong>Título:</strong> ${resultado.title}</p>
+                    <p><strong>Cuerpo:</strong> ${resultado.body}</p>
+                    <p style="color: #666; margin-top: 10px; font-size: 0.9em;">Nota: Este es un POST simulado, no se guardó realmente.</p>
+                `;
+                showResult('createPostResult', html);
+            } catch (error) {
+                showResult('createPostResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+
+        // Open-Meteo API
+        async function obtenerClima() {
+            const latitud = document.getElementById('latInput').value;
+            const longitud = document.getElementById('lonInput').value;
+            
+            if (!latitud || !longitud) {
+                showResult('weatherResult', '<h3>Error</h3><p>Por favor ingresa latitud y longitud</p>', true);
+                return;
+            }
+
+            showLoading('weatherResult');
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitud}&longitude=${longitud}&current_weather=true`;
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const datos = await response.json();
+                
+                const clima = datos.current_weather;
+                const weatherCode = clima.weathercode;
+                let weatherEmoji = '☁️';
+                if (weatherCode === 0) weatherEmoji = '☀️';
+                else if (weatherCode <= 3) weatherEmoji = '⛅';
+                else if (weatherCode <= 67) weatherEmoji = '🌧️';
+                else if (weatherCode <= 77) weatherEmoji = '❄️';
+                else if (weatherCode <= 99) weatherEmoji = '⛈️';
+                
+                const html = `
+                    <h3>✅ Clima Actual ${weatherEmoji}</h3>
+                    <p><strong>Temperatura:</strong> ${clima.temperature}°C</p>
+                    <p><strong>Velocidad del viento:</strong> ${clima.windspeed} km/h</p>
+                    <p><strong>Dirección del viento:</strong> ${clima.winddirection}°</p>
+                    <p><strong>Código climático:</strong> ${weatherCode}</p>
+                `;
+                showResult('weatherResult', html);
+            } catch (error) {
+                showResult('weatherResult', `<h3>Error</h3><p>${error.message}</p>`, true);
+            }
+        }
+    </script>
+</body>
+</html>
